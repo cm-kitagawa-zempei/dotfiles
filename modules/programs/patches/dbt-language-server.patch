@@ -87,9 +87,18 @@ index 688faa7..83550fa 100644
  	files, err := util.CreateFileNameMap([]string{".csv"}, projectRoot, projYaml.SeedPaths.Value)
  	if err != nil {
 diff --git a/analysis/parser/lexer.go b/analysis/parser/lexer.go
-index 93aa9c3..437b51b 100644
+index 93aa9c3..26cbe0d 100644
 --- a/analysis/parser/lexer.go
 +++ b/analysis/parser/lexer.go
+@@ -57,7 +57,7 @@ func newToken(tokenType TokenType, l Lexer) Token {
+ func (l *Lexer) NextToken() Token {
+ 	var tok Token
+ 
+-	l.skipWhitespace()
++	l.skipWhitespaceAndComments()
+ 
+ 	switch l.ch {
+ 	case '=':
 @@ -155,7 +155,8 @@ func isDigit(ch byte) bool {
  
  func (l *Lexer) skipWhitespace() {
@@ -100,6 +109,50 @@ index 93aa9c3..437b51b 100644
  			l.line++
  			l.column = -1
  		}
+@@ -163,6 +164,43 @@ func (l *Lexer) skipWhitespace() {
+ 	}
+ }
+ 
++// コメントをトークンにすると、コメント直後の CTE 名を取りこぼしたり、
++// コメント内の括弧で CTE の範囲を見誤ったりするため読み飛ばす
++func (l *Lexer) skipWhitespaceAndComments() {
++	for {
++		l.skipWhitespace()
++		switch {
++		case l.ch == '-' && l.peekChar() == '-':
++			for l.ch != '\n' && l.ch != '\r' && l.ch != 0 {
++				l.readChar()
++			}
++		case l.ch == '/' && l.peekChar() == '*':
++			l.skipBlockComment('*', '/')
++		case l.ch == '{' && l.peekChar() == '#':
++			l.skipBlockComment('#', '}')
++		default:
++			return
++		}
++	}
++}
++
++// 開始の2文字の上から、end1 end2 で終わるコメントの直後まで進める
++func (l *Lexer) skipBlockComment(end1, end2 byte) {
++	l.readChar()
++	l.readChar()
++	for l.ch != 0 && !(l.ch == end1 && l.peekChar() == end2) {
++		if l.ch == '\n' || (l.ch == '\r' && l.peekChar() != '\n') {
++			l.line++
++			l.column = -1
++		}
++		l.readChar()
++	}
++	if l.ch != 0 {
++		l.readChar()
++		l.readChar()
++	}
++}
++
+ func (l *Lexer) twoCharToken(nextCh byte, trueToken, defaultToken TokenType) Token {
+ 	if l.peekChar() == nextCh {
+ 		ch := l.ch
 diff --git a/analysis/parser/parser.go b/analysis/parser/parser.go
 index dea6984..7ea7123 100644
 --- a/analysis/parser/parser.go
@@ -113,6 +166,26 @@ index dea6984..7ea7123 100644
  		column >= lineTokens[idx].Token.Column &&
  		column < lineTokens[idx].Token.Column+len(lineTokens[idx].Token.Literal) {
  		return &lineTokens[idx], nil
+diff --git a/analysis/parser/token.go b/analysis/parser/token.go
+index 6ecfd8f..fbe69b6 100644
+--- a/analysis/parser/token.go
++++ b/analysis/parser/token.go
+@@ -366,11 +366,10 @@ var duckdbKeywords = map[string]TokenType{
+ }
+ 
+ func LookupIdent(ident string, dialect docs.Dialect) TokenType {
+-	keywords := map[string]TokenType{}
+-	switch dialect {
+-	case "snowflake":
+-		keywords = snowflakeKeywords
+-	case "duckdb":
++	// profiles.yml が見つからない場合や bigquery などキーワード表のない dialect でも
++	// with / as を認識して CTE に定義ジャンプできるよう、Snowflake の表を使う
++	keywords := snowflakeKeywords
++	if dialect == "duckdb" {
+ 		keywords = duckdbKeywords
+ 	}
+ 
 diff --git a/analysis/state.go b/analysis/state.go
 index d773dcf..9c45bae 100644
 --- a/analysis/state.go

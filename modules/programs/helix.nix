@@ -16,6 +16,8 @@ let
     # - CRLF のファイルで行番号がずれ、範囲外アクセスで LSP が落ちる
     # - Helix が送る UTF-16 の位置をバイト位置として扱い、日本語を含む行でずれる
     # - snapshot への ref と、{% set x = m() %} など {{ 直後以外のマクロ呼び出しを解決できない
+    # - profiles.yml が見つからないと with を認識できず、CTE に定義ジャンプできない
+    # - コメントを読み飛ばさないため、コメント直後の CTE 名を取りこぼす
     patches = [ ./patches/dbt-language-server.patch ];
     ldflags = [
       "-s"
