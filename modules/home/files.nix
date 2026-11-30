@@ -5,6 +5,11 @@
   ...
 }:
 
+let
+  tree-sitter-sql = pkgs.tree-sitter-grammars.tree-sitter-sql.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../programs/patches/tree-sitter-sql-number.patch ];
+  });
+in
 {
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
@@ -35,6 +40,10 @@
     # Helix の同梱 grammar に twig は無いため nixpkgs のビルド済み parser を置く
     "helix/runtime/queries/dbt".source = ../../config/helix/runtime/queries/dbt;
     "helix/runtime/grammars/twig.so".source = "${pkgs.tree-sitter-grammars.tree-sitter-twig}/parser";
+    # Helix 同梱の SQL grammar は Snowflake の number(38, 0) を解析できず、
+    # その行以降のハイライトが崩れる。number を numeric と同じ扱いにするパッチを当てた
+    # parser で同梱版を置き換える（nixpkgs の版は db.schema.table 形式の名前も解析できる）
+    "helix/runtime/grammars/sql.so".source = "${tree-sitter-sql}/parser";
 
     # herdr は本体を Nix 管理外（公式インストーラ + herdr update）に置き、
     # 設定ファイルのみここで管理する。理由は AGENTS.md「Nix 管理外のツール」を参照。
