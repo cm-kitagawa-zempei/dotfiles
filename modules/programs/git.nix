@@ -1,9 +1,11 @@
 { ... }:
 
 let
+  # chooseTarget は Helix の :open に渡す文字列になるシェルの式。
+  # 行を指定するときは「パス:行番号」の形式にする
   helixOrHx =
-    choosePath: hxArg:
-    ''if [ -n "$HELIX_LAZYGIT_CHOOSER" ]; then realpath ${choosePath} > "$HELIX_LAZYGIT_CHOOSER" && kill $PPID; else hx -- ${hxArg}; fi'';
+    chooseTarget: hxArg:
+    ''if [ -n "$HELIX_LAZYGIT_CHOOSER" ]; then printf '%s\n' "${chooseTarget}" > "$HELIX_LAZYGIT_CHOOSER" && kill $PPID; else hx -- ${hxArg}; fi'';
 in
 {
   programs.lazygit = {
@@ -28,10 +30,10 @@ in
         # HELIX_LAZYGIT_CHOOSER が設定される。その場合は hx を入れ子で起動せず、
         # パスを書き出して lazygit（$PPID）を終了させ、呼び出し元の Helix に
         # 開かせる。単体で起動したときはプリセットどおり hx で開く
-        edit = helixOrHx "{{filename}}" "{{filename}}";
-        editAtLine = helixOrHx "{{filename}}" "{{filename}}:{{line}}";
-        editAtLineAndWait = helixOrHx "{{filename}}" "{{filename}}:{{line}}";
-        openDirInEditor = helixOrHx "{{dir}}" "{{dir}}";
+        edit = helixOrHx "$(realpath {{filename}})" "{{filename}}";
+        editAtLine = helixOrHx "$(realpath {{filename}}):{{line}}" "{{filename}}:{{line}}";
+        editAtLineAndWait = helixOrHx "$(realpath {{filename}}):{{line}}" "{{filename}}:{{line}}";
+        openDirInEditor = helixOrHx "$(realpath {{dir}})" "{{dir}}";
       };
     };
   };
