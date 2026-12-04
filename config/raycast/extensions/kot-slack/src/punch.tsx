@@ -41,8 +41,8 @@ const LABELS: Record<Kind, { title: string; icon: Icon }> = {
 // 直前の打刻から、次に選びそうなものを上に並べる
 const ORDER: Record<Kind | "none", Kind[]> = {
   none: ["clockIn", "takeABreak", "breakIsOver", "clockOut"],
-  clockIn: ["takeABreak", "clockOut", "breakIsOver", "clockIn"],
-  breakIsOver: ["takeABreak", "clockOut", "breakIsOver", "clockIn"],
+  clockIn: ["clockOut", "takeABreak", "breakIsOver", "clockIn"],
+  breakIsOver: ["clockOut", "takeABreak", "breakIsOver", "clockIn"],
   takeABreak: ["breakIsOver", "clockOut", "takeABreak", "clockIn"],
   clockOut: ["clockIn", "takeABreak", "breakIsOver", "clockOut"],
 };
@@ -133,8 +133,10 @@ export default function Command() {
     });
   }
 
-  const sections = config ? ORDER[lastKind].map((kind) => ({ kind, messages: messagesFor(kind, config, prefs) })) : [];
-  const isEmpty = sections.every((s) => s.messages.length === 0);
+  // 前回の打刻を読み終えるまで一覧を出さない。先に出すと、並べ替えた後もカーソルが最初に選ばれた項目に付いたままになる
+  const sections =
+    config && !isLoading ? ORDER[lastKind].map((kind) => ({ kind, messages: messagesFor(kind, config, prefs) })) : [];
+  const isEmpty = !isLoading && sections.every((s) => s.messages.length === 0);
 
   return (
     <List isLoading={isLoading} searchBarPlaceholder="打刻の種類やメッセージで絞り込む">
