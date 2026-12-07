@@ -23,8 +23,11 @@ swap_pane_up = "alt+shift+k"
 swap_pane_right = "alt+shift+l"
 
 # space の移動（プレフィックス不要）。Helix の既定キーと重ならないキーを選んでいる
-previous_workspace = "alt+["
-next_workspace = "alt+]"
+# JIS キーボードの [ / ] で前後に移動する。Ghostty は修飾キー付きの記号を
+# US 配列の位置で送るため、JIS の [ は "]"、JIS の ] は "\" として届く
+# （Ghostty 側の super+bracket_right / super+backslash と同じ事情）
+previous_workspace = "alt+]"
+next_workspace = 'alt+\'
 switch_workspace = "alt+1..9" # alt+数字で n 番目の space へ
 
 # 直前にいた pane へ戻る。space やタブをまたいで往復できる
