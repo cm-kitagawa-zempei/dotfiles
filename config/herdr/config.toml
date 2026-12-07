@@ -22,6 +22,14 @@ swap_pane_down = "alt+shift+j"
 swap_pane_up = "alt+shift+k"
 swap_pane_right = "alt+shift+l"
 
+# space の移動（プレフィックス不要）。Helix の既定キーと重ならないキーを選んでいる
+previous_workspace = "alt+["
+next_workspace = "alt+]"
+switch_workspace = "alt+1..9" # alt+数字で n 番目の space へ
+
+# 直前にいた pane へ戻る。space やタブをまたいで往復できる
+last_pane = "prefix+l"
+
 # zellij pane モードの f と同じキーでフルスクリーン
 zoom = "prefix+f"
 
