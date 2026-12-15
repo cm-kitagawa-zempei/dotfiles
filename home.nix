@@ -48,6 +48,7 @@
   imports = [
     ./modules/home/packages.nix
     ./modules/home/files.nix
+    ./modules/home/helix-opener.nix
     ./modules/home/clip-annotate.nix
     ./modules/programs/shell.nix
     ./modules/programs/helix.nix
