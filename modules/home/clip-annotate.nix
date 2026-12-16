@@ -17,6 +17,7 @@ let
       CFBundleDisplayName = appName;
       CFBundleIdentifier = bundleId;
       CFBundleExecutable = "clip-annotate";
+      CFBundleIconFile = "AppIcon";
       CFBundlePackageType = "APPL";
       CFBundleShortVersionString = "1.0";
       CFBundleVersion = "1";
@@ -34,6 +35,10 @@ let
       ];
     }
   );
+
+  # アイコンの AppIcon.icns は config/clip-annotate/icon.swift が描いた絵から作ったもの。
+  # 絵を変えるときは `swift icon.swift icon.png` で 1024x1024 の PNG を出し、
+  # sips で各サイズを AppIcon.iconset に並べて `iconutil -c icns AppIcon.iconset` で作り直す
 
   # クリップボードの画像に枠や矢印、文字を描き込むアプリを作る。
   # AppKit を使うので、Nix のビルド環境ではなく macOS の swiftc で activation 時にビルドする
@@ -60,7 +65,8 @@ let
         /usr/bin/swiftc -O -o "$new/Contents/MacOS/clip-annotate" \
         ${../../config/clip-annotate/main.swift}
       /bin/cp ${infoPlist} "$new/Contents/Info.plist"
-      /bin/chmod 644 "$new/Contents/Info.plist"
+      /bin/cp ${../../config/clip-annotate/AppIcon.icns} "$new/Contents/Resources/AppIcon.icns"
+      /bin/chmod 644 "$new/Contents/Info.plist" "$new/Contents/Resources/AppIcon.icns"
       printf '%s' "$0" > "$new/Contents/Resources/build-stamp"
       /usr/bin/codesign --force --sign - "$new"
 
