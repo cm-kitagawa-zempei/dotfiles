@@ -67,4 +67,30 @@ in
     $DRY_RUN_CMD install -Dm644 ${../../config/zellij/config.kdl} \
       ${config.xdg.configHome}/zellij/config.kdl
   '';
+
+  # Herdr App は設定画面やレイアウトの操作で settings.json などを自分で書き換えるため、
+  # 読み取り専用の symlink ではなく実体ファイルとしてコピー配置する。
+  # App 側で変えた内容がリポジトリと違う場合は、上書きする前に <名前>.hm-backup へ退避する。
+  # 残したい変更は config/herdr-app/ に書き戻してからコミットする。
+  # App が生成するファイル（gpui-kit.d.ts、jsconfig.json、状態ファイル）は管理しない。
+  home.activation.herdrAppConfigCopy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    herdrAppSrc=${../../config/herdr-app}
+    herdrAppDst=${config.xdg.configHome}/herdr-app
+    for f in \
+      keys.json \
+      settings.json \
+      layouts/main-tree.json \
+      mods/changes-tree/main.js \
+      mods/changes-tree/mod.json \
+      mods/changes-tree/changes.svg; do
+      if [ -e "$herdrAppDst/$f" ]; then
+        if cmp -s "$herdrAppSrc/$f" "$herdrAppDst/$f"; then
+          continue
+        fi
+        echo "herdr-app: $f がリポジトリと違うため $f.hm-backup に退避して上書きします"
+        $DRY_RUN_CMD cp -p "$herdrAppDst/$f" "$herdrAppDst/$f.hm-backup"
+      fi
+      $DRY_RUN_CMD install -Dm644 "$herdrAppSrc/$f" "$herdrAppDst/$f"
+    done
+  '';
 }

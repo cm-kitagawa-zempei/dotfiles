@@ -40,4 +40,8 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 次のツールは意図的に Nix 管理外に置いている。`modules/home/packages.nix` へ戻さないこと。設定ファイルは Nix 管理を続ける。
 
 - `herdr` — 公式インストーラ（`curl -fsSL https://herdr.dev/install.sh | sh`）と `herdr update` で管理する。リリースが速く、nixpkgs では数世代遅れるため。設定は `config/herdr/` にあり、`modules/home/files.nix` でリンクする
+- Herdr App と herdr-core — 公式インストーラ（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`）で入れる。`~/Applications/Herdr.app` と `hc` コマンドが入り、App は自分で更新する。TUI の `herdr` とは別のプログラムで、設定もエージェントも共有しない。設定は `config/herdr-app/` にあり、`modules/home/files.nix` の activation で `~/.config/herdr-app/` にコピーする
+  - 管理しているのは `keys.json`、`settings.json`、`layouts/main-tree.json`、`mods/changes-tree/`（`main.js`・`mod.json`・`changes.svg`）だけ。それ以外は App が生成するファイルや状態ファイルなので管理しない
+  - App は設定画面の操作などで `settings.json` と `layouts/main-tree.json` を書き換える。App 側で変えた内容を残すときは、`home-manager switch` の前に `config/herdr-app/` へ書き戻す。書き戻さずに switch すると、App 側のファイルは `<名前>.hm-backup` に退避されてリポジトリの内容で上書きされる
+  - `main-tree` レイアウトと `changes-tree` mod は、付属の `main` と `changes` を複製して Changes パネルをツリー表示にしたもの。複製は App の更新に追従しない
 - herdr のプラグイン — 新しいマシンでは手動で入れる: `herdr plugin install maro114510/herdr-toggle-popup`（alt+f で popup シェルを開閉。tmux が必要）。設定の `config/herdr/toggle-popup.toml` とキーバインドは Nix 管理

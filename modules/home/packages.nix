@@ -41,6 +41,10 @@
     python3Packages.cfn-lint
     tmux # herdr-toggle-popup プラグインが popup シェルの維持に使う
 
+    # 半角1:全角2 の Moralerspace。Herdr App は IME の変換中の文字をセル幅に合わせずに
+    # 描くため、3:5 の通常版だと変換中と確定後で文字幅が変わる。App ではこちらを使う
+    moralerspace-hw
+
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of

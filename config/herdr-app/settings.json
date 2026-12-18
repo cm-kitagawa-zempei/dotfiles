@@ -1,0 +1,28 @@
+{
+  "zoom": 1,
+  "sounds": {
+    "enabled": true
+  },
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1.05,
+  "terminal_scroll_speed": 1,
+  "minimum_contrast": 1,
+  "option_as_alt": "left",
+  "font": "Moralerspace Neon HW",
+  "layouts": {
+    "main": {
+      "pane_gaps": "off",
+      "sidebar_button": "rail",
+      "space_marks": "color"
+    },
+    "main-tree": {
+      "pane_gaps": "off",
+      "sidebar_button": "rail",
+      "space_marks": "color"
+    }
+  },
+  "appearance": "dark",
+  "telemetry": false
+}
