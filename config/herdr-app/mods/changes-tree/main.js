@@ -46,11 +46,18 @@ async function repoStatus(root, on, { after, visiting, urgent, allowInactive }, 
   return null;
 }
 
+// mod のペインはフォルダを持たない。そのまま進むと space の
+// 作成時のフォルダに戻ってしまうので、space ごとに直前のターミナルの場所を覚えておく。
+const lastPlace = new Map();
+
 function location() {
   const space = spaces().find((s) => s.active), f = focused();
   const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
+  if (pane && !pane.terminal && lastPlace.has(space?.id)) return lastPlace.get(space.id);
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
-  return { cwd: pane?.cwd || f?.cwd || space?.folder, on };
+  const place = { cwd: pane?.cwd || f?.cwd || space?.folder, on };
+  if (space && pane?.terminal && pane.cwd) lastPlace.set(space.id, place);
+  return place;
 }
 const key = () => JSON.stringify(location());
 // Reads write nothing under .git (no index refresh or lock, no fsmonitor cookie):

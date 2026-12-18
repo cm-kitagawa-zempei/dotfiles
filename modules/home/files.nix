@@ -76,13 +76,12 @@ in
   home.activation.herdrAppConfigCopy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     herdrAppSrc=${../../config/herdr-app}
     herdrAppDst=${config.xdg.configHome}/herdr-app
+    # config/herdr-app/ 以下のファイルをすべて配置する。mod.json を先に置くのは、
+    # App の実行中に main.js だけが先に見えると、その mod が画面の端に自動で追加されるため。
     for f in \
-      keys.json \
-      settings.json \
-      layouts/main-tree.json \
-      mods/changes-tree/main.js \
-      mods/changes-tree/mod.json \
-      mods/changes-tree/changes.svg; do
+      $(cd "$herdrAppSrc" && find . -type f -name mod.json | sort) \
+      $(cd "$herdrAppSrc" && find . -type f ! -name mod.json | sort); do
+      f=''${f#./}
       if [ -e "$herdrAppDst/$f" ]; then
         if cmp -s "$herdrAppSrc/$f" "$herdrAppDst/$f"; then
           continue

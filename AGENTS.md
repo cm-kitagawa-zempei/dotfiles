@@ -41,7 +41,10 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 
 - `herdr` — 公式インストーラ（`curl -fsSL https://herdr.dev/install.sh | sh`）と `herdr update` で管理する。リリースが速く、nixpkgs では数世代遅れるため。設定は `config/herdr/` にあり、`modules/home/files.nix` でリンクする
 - Herdr App と herdr-core — 公式インストーラ（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`）で入れる。`~/Applications/Herdr.app` と `hc` コマンドが入り、App は自分で更新する。TUI の `herdr` とは別のプログラムで、設定もエージェントも共有しない。設定は `config/herdr-app/` にあり、`modules/home/files.nix` の activation で `~/.config/herdr-app/` にコピーする
-  - 管理しているのは `keys.json`、`settings.json`、`layouts/main-tree.json`、`mods/changes-tree/`（`main.js`・`mod.json`・`changes.svg`）だけ。それ以外は App が生成するファイルや状態ファイルなので管理しない
+  - 管理しているのは `keys.json`、`settings.json`、`layouts/main-tree.json` と、`mods/` 以下の自作 mod（`changes-tree`、`files-hx`、`actions`、`side-projects`）だけ。`config/herdr-app/` に置いたファイルはすべてコピーされる。App が生成するファイル（`gpui-kit.d.ts`、`jsconfig.json`）や状態ファイルは置かない
   - App は設定画面の操作などで `settings.json` と `layouts/main-tree.json` を書き換える。App 側で変えた内容を残すときは、`home-manager switch` の前に `config/herdr-app/` へ書き戻す。書き戻さずに switch すると、App 側のファイルは `<名前>.hm-backup` に退避されてリポジトリの内容で上書きされる
-  - `main-tree` レイアウトと `changes-tree` mod は、付属の `main` と `changes` を複製して Changes パネルをツリー表示にしたもの。複製は App の更新に追従しない
+  - `main-tree` レイアウトは付属の `main` の複製。`changes-tree`（Changes パネルをツリー表示にしたもの）と `files-hx`（ファイルのクリックで隣のペインに Helix を開く）は付属の `changes` と `files` の複製。`side-projects` は付属のサイドバー `sheet-side` の複製で、space をプロジェクト単位でまとめる（git リポジトリではないフォルダにいる space の下に、そのフォルダ以下の space と worktree を入れ子で並べる。変更は `spaces.js` だけ）。複製は App の更新に追従しない
+  - `actions` は画面に何も描かない mod で、`keys.json` の `actions.<command>` を受けてパネルの開閉と popup（シェル、yazi、lazygit）、前後のプロンプト行へのスクロールを行う。表示中の枠にしかコマンドが届かないので、レイアウトの `work-bottom` に置いている
+  - herdr-core は Finder から起動されると Nix の PATH を持たない。mod から `hx`、`yazi`、`lazygit` を起動するときは `/bin/zsh -ic 'exec ...'` を経由する
+  - mod を新しく作るときは `mod.json` を `main.js` より先に置く。App の実行中に `main.js` だけが先に見えると、その mod がレイアウトの端に自動で追加される
 - herdr のプラグイン — 新しいマシンでは手動で入れる: `herdr plugin install maro114510/herdr-toggle-popup`（alt+f で popup シェルを開閉。tmux が必要）。設定の `config/herdr/toggle-popup.toml` とキーバインドは Nix 管理

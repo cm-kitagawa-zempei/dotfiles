@@ -78,7 +78,32 @@
     "alt-7": "space.select:7",
     "alt-8": "space.select:8",
     "alt-9": "space.select:9",
-    "alt-[": "space.prev"
+    "alt-[": "space.prev",
+    "cmd-shift-e": "actions.files",
+    "cmd-shift-g": "actions.changes",
+    "alt-p": "actions.shell",
+    "alt-y": "actions.yazi",
+    "alt-ctrl-h": "pane.resize:left",
+    "alt-ctrl-j": "pane.resize:down",
+    "alt-ctrl-k": "pane.resize:up",
+    "alt-ctrl-l": "pane.resize:right",
+    "alt--": "pane.resize:left",
+    "alt-;": "pane.resize:right",
+    "alt-g": "actions.lazygit",
+    "cmd-up": "actions.prev",
+    "cmd-down": "actions.next",
+    "cmd-shift-up": {
+      "command": "terminal.scroll",
+      "args": {
+        "pages": -0.5
+      }
+    },
+    "cmd-shift-down": {
+      "command": "terminal.scroll",
+      "args": {
+        "pages": 0.5
+      }
+    }
   },
   "terminal": {
     "cmd-f": "terminal.search",
