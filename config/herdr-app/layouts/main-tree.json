@@ -329,7 +329,7 @@
                         "content": {
                           "mod": "sheet-pane"
                         },
-                        "height": 32,
+                        "height": 26,
                         "program_background": true
                       },
                       "background": "background",
@@ -436,7 +436,7 @@
   "background": "chrome",
   "terminal_padding": [
     6,
-    18
+    2
   ],
   "titlebar": "none",
   "traffic_lights": [
