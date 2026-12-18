@@ -4,9 +4,11 @@
 //   actions.yazi / actions.lazygit  : フォーカス中のフォルダで yazi / lazygit を popup で開く
 //   actions.prev / actions.next    : スクロールバックを前 / 次のプロンプト行（行頭が ❯）まで移動する。
 //                                     Claude Code の自分の発言と、シェルのプロンプトがこれに当たる
+//   actions.quote                  : 選択した文字を引用（各行の頭に "> "）にして、同じターミナルの入力欄に貼り付ける。
+//                                     選択はクリップボード経由で受け取るので、選択がないときは最後にコピーした文字が引用になる
 // レイアウトの常に表示されている枠（work-bottom）に置く。表示中の枠にしかコマンドが届かないため。
 import { View, div } from "gpui-kit";
-import { spaces, panes, focused, terminals, terminalRows, layout, run, hc, nextCommand, openOverlay, closeOverlay, notify, checking } from "herdr";
+import { spaces, panes, focused, terminals, agents, terminalRows, layout, run, hc, nextCommand, openOverlay, closeOverlay, notify, checking } from "herdr";
 
 // herdr-core は Finder から起動されると Nix の PATH を持たない。対話シェルを経由して PATH を通す。
 const viaShell = (program) => ["/bin/zsh", "-ic", `exec ${program}`];
@@ -53,6 +55,7 @@ export default class Actions extends View {
   async handle(command, cx) {
     if (command === "files" || command === "changes") this.panel(command);
     else if (command === "prev" || command === "next") this.jump(command);
+    else if (command === "quote") await this.quote(cx);
     else if (command === "shell" || command === "yazi" || command === "lazygit") await this.popup(command, cx);
   }
 
@@ -89,6 +92,41 @@ export default class Actions extends View {
       if (target === null || target >= scroll.total - scroll.len) { run("terminal.scroll", { to: "bottom", terminal }); return; }
     }
     run("terminal.scroll", { lines: target - top, terminal });
+  }
+
+  // 選択した文字を引用の形にして入力欄へ貼り付ける。送信はしない。
+  // Claude Code は全画面表示でマウスを自分で受け取り、選択した文字をクリップボードに入れる。
+  // App 側の選択（シェルでのドラッグや shift+ドラッグ）も、ここでコピーしてクリップボードにそろえる。
+  async quote(cx) {
+    const f = focused();
+    if (!f?.terminal) return;
+    if (f.selection) { run("terminal.copy"); await cx.sleep(80); }
+    const lines = (cx.read_from_clipboard() ?? "").replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, ""));
+    while (lines.length && !lines[0]) lines.shift();
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    if (!lines.length) { notify({ title: "引用する文字がありません", body: "文字を選択してから実行してください。" }); return; }
+    // Claude Code の発言の印と、全体に共通する字下げを取り除く。
+    lines[0] = lines[0].replace(/^(\s*)[⏺●❯]\s?/, "$1  ");
+    const indent = Math.min(...lines.filter(Boolean).map((l) => l.match(/^ */)[0].length));
+    const quoted = lines.map((l) => (l ? `> ${l.slice(indent)}` : ">"));
+    if (agents().find((a) => a.address === f.terminal)?.app !== "claude-code") {
+      cx.write_to_clipboard(quoted.join("\n") + "\n");
+      await cx.sleep(30);
+      run("terminal.paste");
+      return;
+    }
+    // Claude Code は複数行の貼り付けを「[Pasted text]」にまとめて中身を隠す。
+    // 1行ずつ貼り付けて ctrl-j（入力欄での改行）でつなぐと、引用がそのまま見える。
+    for (const line of [...quoted, ""]) {
+      if (line) {
+        cx.write_to_clipboard(line);
+        await cx.sleep(40);
+        run("terminal.paste");
+        await cx.sleep(60);
+      }
+      run("terminal.send_key", { keys: "ctrl-j", terminal: f.terminal });
+      await cx.sleep(30);
+    }
   }
 
   async start(argv, cwd, extra) {
