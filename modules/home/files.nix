@@ -57,6 +57,8 @@ in
     # `herdr plugin install maro114510/herdr-toggle-popup` で別途入れる
     "herdr/plugins/config/maro114510.toggle-popup/config.toml".source =
       ../../config/herdr/toggle-popup.toml;
+    # herdr-core（Herdr App が使うターミナルのサーバー）の設定
+    "herdr-core/config.toml".source = ../../config/herdr-core/config.toml;
   };
 
   # zellij は config.kdl を監視して既存セッションにも変更を反映するが、

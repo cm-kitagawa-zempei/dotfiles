@@ -13,6 +13,9 @@ in
     settings = {
       gui = {
         nerdFontsVersion = "3";
+        # コミットグラフを罫線文字で描く。auto はターミナルの名乗りが Ghostty だと
+        # 専用の描画文字を使い、Herdr App では表示できない
+        commitGraphStyle = "classic";
       };
       git = {
         diffRenderers = [

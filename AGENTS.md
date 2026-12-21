@@ -40,7 +40,7 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 次のツールは意図的に Nix 管理外に置いている。`modules/home/packages.nix` へ戻さないこと。設定ファイルは Nix 管理を続ける。
 
 - `herdr` — 公式インストーラ（`curl -fsSL https://herdr.dev/install.sh | sh`）と `herdr update` で管理する。リリースが速く、nixpkgs では数世代遅れるため。設定は `config/herdr/` にあり、`modules/home/files.nix` でリンクする
-- Herdr App と herdr-core — 公式インストーラ（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`）で入れる。`~/Applications/Herdr.app` と `hc` コマンドが入り、App は自分で更新する。TUI の `herdr` とは別のプログラムで、設定もエージェントも共有しない。設定は `config/herdr-app/` にあり、`modules/home/files.nix` の activation で `~/.config/herdr-app/` にコピーする
+- Herdr App と herdr-core — 公式インストーラ（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`）で入れる。`~/Applications/Herdr.app` と `hc` コマンドが入り、App は自分で更新する。TUI の `herdr` とは別のプログラムで、設定もエージェントも共有しない。設定は `config/herdr-app/` にあり、`modules/home/files.nix` の activation で `~/.config/herdr-app/` にコピーする。herdr-core の設定は `config/herdr-core/config.toml` で、`~/.config/herdr-core/` にリンクする
   - 管理しているのは `keys.json`、`settings.json`、`layouts/main-tree.json` と、`mods/` 以下の自作 mod（`changes-tree`、`files-hx`、`actions`、`side-projects`）だけ。`config/herdr-app/` に置いたファイルはすべてコピーされる。App が生成するファイル（`gpui-kit.d.ts`、`jsconfig.json`）や状態ファイルは置かない
   - App は設定画面の操作などで `settings.json` と `layouts/main-tree.json` を書き換える。App 側で変えた内容を残すときは、`home-manager switch` の前に `config/herdr-app/` へ書き戻す。書き戻さずに switch すると、App 側のファイルは `<名前>.hm-backup` に退避されてリポジトリの内容で上書きされる
   - `main-tree` レイアウトは付属の `main` の複製。`changes-tree`（Changes パネルをツリー表示にしたもの）と `files-hx`（ファイルのクリックで隣のペインに Helix を開く）は付属の `changes` と `files` の複製。`side-projects` は付属のサイドバー `sheet-side` の複製で、space をプロジェクト単位でまとめる（git リポジトリではないフォルダにいる space の下に、そのフォルダ以下の space と worktree を入れ子で並べる。変更は `spaces.js` だけ）。複製は App の更新に追従しない
