@@ -17,14 +17,11 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 
 ## 構成
 
-`flake.nix` → `home.nix` → `modules/` の順に読み込まれる。
-
-- `home.nix` — imports とコア設定（ユーザー名、環境変数）のみ。ツールの設定は直接書かず、必ず `modules/` に分ける
-- `modules/home/packages.nix` — 設定不要なパッケージ
+- `home.nix` にはツールの設定を直接書かず、`modules/` に分ける
 - `modules/home/files.nix` — `config/` 以下の設定ファイルを配置する。基本はシンボリックリンクで、zellij と Herdr App の設定は activation で実体ファイルとしてコピーする（zellij は symlink だと変更を検知できず、Herdr App は設定ファイルを自分で書き換えるため）
 - `modules/home/helix-opener.nix` — Finder から開いた .sql を Ghostty の新しいウィンドウの Helix で開くアプリ（`~/Applications/Helix Opener.app`）を activation で作り、.sql の既定アプリに設定する。スクリプト本体は `config/helix-opener/open.applescript`
 - `modules/home/clip-annotate.nix` — クリップボードの画像に枠・ハイライト・矢印・文字・番号・モザイクを描き込むアプリ（`~/Applications/Clip Annotate.app`）を activation で作る。macOS の `swiftc` でビルドするので Command Line Tools が必要。ソースは `config/clip-annotate/main.swift`
-- `modules/programs/*.nix` — 設定を伴うツール（shell / cli / git / helix）。`config/zsh/.zshrc` は `shell.nix` から `builtins.readFile` で読み込む
+- `config/zsh/.zshrc` は `shell.nix` から `builtins.readFile` で読み込む
 - `config/raycast/extensions/drive-search/` — 公開リポジトリ [cm-kitagawa-zempei/raycast-drive-search](https://github.com/cm-kitagawa-zempei/raycast-drive-search) の git submodule。変更は submodule 側にコミット・push し、dotfiles では `git submodule update --remote` で参照先を更新する
 - `config/raycast/extensions/kot-slack/` — KING OF TIME の打刻に合わせて Slack に投稿する自作 Raycast 拡張。このリポジトリで直接管理する
 - Raycast 拡張はどちらも Nix 管理外で、`pnpm install && pnpm run dev` で Raycast に登録する
@@ -32,7 +29,7 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 ## 規約
 
 - ツールを追加するとき、設定不要なら `modules/home/packages.nix`、設定があるなら `modules/programs/*.nix` で `programs.<name>` を使う。シェル統合があれば `enableZshIntegration = true` を使う
-- コミットメッセージは `<type>: <description>`（type: feat/fix/refactor/docs/chore）。Co-Authored-By は付けない
+- コミットメッセージは `<type>: <description>`（type: feat/fix/refactor/docs/chore）
 - シークレット、個人情報、他の環境で動かない絶対パスはコミットしない
 
 ## Nix 管理外のツール
