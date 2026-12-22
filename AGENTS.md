@@ -21,7 +21,7 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 
 - `home.nix` — imports とコア設定（ユーザー名、環境変数）のみ。ツールの設定は直接書かず、必ず `modules/` に分ける
 - `modules/home/packages.nix` — 設定不要なパッケージ
-- `modules/home/files.nix` — `config/` 以下の設定ファイルをシンボリックリンクする
+- `modules/home/files.nix` — `config/` 以下の設定ファイルを配置する。基本はシンボリックリンクで、zellij と Herdr App の設定は activation で実体ファイルとしてコピーする（zellij は symlink だと変更を検知できず、Herdr App は設定ファイルを自分で書き換えるため）
 - `modules/home/helix-opener.nix` — Finder から開いた .sql を Ghostty の新しいウィンドウの Helix で開くアプリ（`~/Applications/Helix Opener.app`）を activation で作り、.sql の既定アプリに設定する。スクリプト本体は `config/helix-opener/open.applescript`
 - `modules/home/clip-annotate.nix` — クリップボードの画像に枠・ハイライト・矢印・文字・番号・モザイクを描き込むアプリ（`~/Applications/Clip Annotate.app`）を activation で作る。macOS の `swiftc` でビルドするので Command Line Tools が必要。ソースは `config/clip-annotate/main.swift`
 - `modules/programs/*.nix` — 設定を伴うツール（shell / cli / git / helix）。`config/zsh/.zshrc` は `shell.nix` から `builtins.readFile` で読み込む
