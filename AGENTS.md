@@ -5,7 +5,7 @@ macOS (aarch64-darwin) 向けの dotfiles リポジトリ。Nix Flakes + Home Ma
 ## コマンド
 
 ```bash
-# 適用せずにビルドだけ確認
+# 適用せずにビルドだけ確認（Nix の設定や config/ を変更したら、作業の最後に1回実行する）
 home-manager build --flake .
 
 # 設定を適用
@@ -34,7 +34,7 @@ nixfmt flake.nix home.nix modules/home/*.nix modules/programs/*.nix
 
 ## Nix 管理外のツール
 
-次のツールは意図的に Nix 管理外に置いている。`modules/home/packages.nix` へ戻さないこと。設定ファイルは Nix 管理を続ける。
+次のツールは Nix 管理外に置く。`modules/home/packages.nix` には追加しない。設定ファイルは Nix で管理する。
 
 - `herdr` — 公式インストーラ（`curl -fsSL https://herdr.dev/install.sh | sh`）と `herdr update` で管理する。リリースが速く、nixpkgs では数世代遅れるため。設定は `config/herdr/` にあり、`modules/home/files.nix` でリンクする
 - Herdr App と herdr-core — 公式インストーラ（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`）で入れる。`~/Applications/Herdr.app` と `hc` コマンドが入り、App は自分で更新する。TUI の `herdr` とは別のプログラムで、設定もエージェントも共有しない。設定は `config/herdr-app/` にあり、`modules/home/files.nix` の activation で `~/.config/herdr-app/` にコピーする。herdr-core の設定は `config/herdr-core/config.toml` で、`~/.config/herdr-core/` にリンクする
