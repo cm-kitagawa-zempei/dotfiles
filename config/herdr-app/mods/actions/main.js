@@ -6,9 +6,11 @@
 //                                     Claude Code の自分の発言と、シェルのプロンプトがこれに当たる
 //   actions.quote                  : 選択した文字を引用（各行の頭に "> "）にして、同じターミナルの入力欄に貼り付ける。
 //                                     選択はクリップボード経由で受け取るので、選択がないときは最後にコピーした文字が引用になる
+//   actions.agent-prev / actions.agent-next : サイドバーの表示順で前 / 次のエージェントに移動する。端まで行くと反対側に回る。
+//                                     App の agent.prev / agent.next は、子エージェントにいるとき親の位置から数えるため使わない
 // レイアウトの常に表示されている枠（work-bottom）に置く。表示中の枠にしかコマンドが届かないため。
 import { View, div } from "gpui-kit";
-import { spaces, panes, focused, terminals, agents, terminalRows, layout, run, hc, nextCommand, openOverlay, closeOverlay, notify, checking } from "herdr";
+import { spaces, panes, focused, terminals, agents, terminalRows, layout, run, hc, nextCommand, openOverlay, closeOverlay, notify, checking, shared } from "herdr";
 
 // herdr-core は Finder から起動されると Nix の PATH を持たない。対話シェルを経由して PATH を通す。
 const viaShell = (program) => ["/bin/zsh", "-ic", `exec ${program}`];
@@ -55,6 +57,7 @@ export default class Actions extends View {
   async handle(command, cx) {
     if (command === "files" || command === "changes") this.panel(command);
     else if (command === "prev" || command === "next") this.jump(command);
+    else if (command === "agent-prev" || command === "agent-next") await this.moveAgent(command === "agent-next" ? 1 : -1, cx);
     else if (command === "quote") await this.quote(cx);
     else if (command === "shell" || command === "yazi" || command === "lazygit") await this.popup(command, cx);
   }
@@ -65,6 +68,24 @@ export default class Actions extends View {
     if (!panel.hidden && body.active === child) { run("layout.hide", { id: "panel" }); return; }
     run("layout.select", { stack: "panel-body", child });
     run("layout.show", { id: "panel" });
+  }
+
+  // 表示順は side-projects が shared の "agents.order" に書く。
+  // エージェント以外のターミナルにいるときは、同じタブ、同じ space のエージェントの順に現在位置とみなす。
+  async moveAgent(step, cx) {
+    const list = agents(), f = focused();
+    const byAddress = new Map(list.map((a) => [a.address, a]));
+    const saved = shared("agents.order");
+    const order = (Array.isArray(saved) ? saved : []).filter((address) => byAddress.has(address));
+    for (const a of list) if (!order.includes(a.address)) order.push(a.address);
+    if (!order.length) return;
+    const near = (key) => order.find((address) => byAddress.get(address)[key] === f?.[key]);
+    const current = byAddress.has(f?.terminal) ? f.terminal : near("tab") ?? near("space") ?? f?.agent;
+    const at = order.indexOf(current);
+    const target = at < 0 ? order[0] : order[(at + step + order.length) % order.length];
+    run("pane.focus", { terminal: target });
+    // 続けて押されたときに古い位置から数えないよう、移動が終わるのを待つ。
+    for (let i = 0; i < 20 && focused()?.terminal !== target; i++) await cx.sleep(10);
   }
 
   // 行頭が ❯ の行を、今の表示位置から上（prev）または下（next）に探して、その行が上端に来るように動かす。

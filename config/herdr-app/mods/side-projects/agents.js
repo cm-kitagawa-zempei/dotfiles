@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions } from "herdr";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -287,7 +287,14 @@ export class AgentList {
     const rest = top.filter(item => !item.agent.pinned);
 
     const ordered = [...pinned, ...rest];
-    setAgentOrder(ordered.map(({ agent }) => agent.address));
+    // エージェントの移動順は一覧の表示順にそろえる。子エージェントは親の直後に並べる。
+    // rail は子も含めて平らに並ぶので、ordered がそのまま表示順になる。
+    const order = rail ? ordered.map(({ agent }) => agent.address)
+      : ordered.flatMap(({ agent }) => [agent.address, ...helpers.get(agent.address).map(k => k.terminal.address)]);
+    const addresses = [...new Set(order)].filter(address => listed.has(address));
+    setAgentOrder(addresses);
+    // actions mod の agent-next / agent-prev が読む。setShared は全 mod を再描画するので、変わったときだけ書く。
+    if (this.persist && JSON.stringify(shared("agents.order")) !== JSON.stringify(addresses)) setShared("agents.order", addresses);
     // A fixed cell centered in the rail: the rail is wider where window buttons sit above it.
     if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(36).h(26).px(1).gap(3)
       .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
